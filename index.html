@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Score PRÉCAUTION — SMUR / Urgences</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --red:#E24B4A;--orange:#D85A30;--yellow:#EF9F27;--green:#3B6D11;
+  --red-bg:#FCEBEB;--orange-bg:#FAECE7;--yellow-bg:#FAEEDA;--green-bg:#EAF3DE;
+  --red-text:#501313;--orange-text:#4A1B0C;--yellow-text:#412402;--green-text:#173404;
+  --bg:#f8f7f5;--surface:#fff;--border:#e2e0d8;--text:#1a1a18;--muted:#6b6a65;
+  --radius:10px;--font:'Segoe UI',system-ui,sans-serif
+}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh}
+nav{background:var(--surface);border-bottom:1px solid var(--border);padding:0 1.5rem;display:flex;align-items:center;gap:0;position:sticky;top:0;z-index:100}
+.nav-logo{display:flex;align-items:center;gap:10px;padding:1rem 0;margin-right:2rem;text-decoration:none}
+.nav-logo .badge{width:36px;height:36px;background:var(--red);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;letter-spacing:0;line-height:1.1;text-align:center}
+.nav-logo span{font-size:15px;font-weight:600;color:var(--text)}
+.nav-tabs{display:flex;gap:0}
+.nav-tab{padding:1rem 1.2rem;font-size:14px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;background:none;border-top:none;border-left:none;border-right:none;font-family:var(--font)}
+.nav-tab.active,.nav-tab:hover{color:var(--text)}
+.nav-tab.active{border-bottom-color:var(--red);color:var(--red)}
+.page{display:none;max-width:900px;margin:0 auto;padding:1.5rem}
+.page.active{display:block}
+
+/* SCORE PAGE */
+.section-title{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:.75rem}
+.organs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px;margin-bottom:1.5rem}
+.organ-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px;cursor:default}
+.organ-header{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.organ-letter{width:28px;height:28px;border-radius:6px;background:#f0eeea;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;color:var(--text);flex-shrink:0}
+.organ-name{font-size:12px;color:var(--muted);line-height:1.3}
+.dots{display:flex;gap:4px}
+.dot{width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--border);color:var(--muted);background:#f7f6f3;transition:all .12s;flex-shrink:0;user-select:none}
+.dot:hover{border-color:#aaa}
+.dot.sel-0,.dot.sel-1{background:#f0eeea;border-color:#ccc;color:var(--text)}
+.dot.sel-2{background:var(--yellow-bg);border-color:var(--yellow);color:var(--yellow-text);font-weight:600}
+.dot.sel-3{background:var(--orange-bg);border-color:var(--orange);color:var(--orange-text);font-weight:600}
+.dot.sel-4{background:var(--red-bg);border-color:var(--red);color:var(--red-text);font-weight:600}
+.result-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem}
+.result-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.result-top h2{font-size:15px;font-weight:600}
+.btn-reset{font-size:12px;padding:5px 12px;border:1px solid var(--border);border-radius:6px;background:none;cursor:pointer;color:var(--muted);font-family:var(--font)}
+.btn-reset:hover{background:#f0eeea}
+.score-row{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:12px}
+.score-str{font-size:30px;font-weight:700;letter-spacing:1.5px;font-family:'Courier New',monospace;color:var(--text)}
+.triage-badge{padding:5px 14px;border-radius:20px;font-size:13px;font-weight:600}
+.t-none{background:#f0eeea;color:var(--muted)}
+.t-vert{background:var(--green-bg);color:var(--green-text)}
+.t-jaune{background:var(--yellow-bg);color:var(--yellow-text)}
+.t-orange{background:var(--orange-bg);color:var(--orange-text)}
+.t-rouge{background:var(--red-bg);color:var(--red-text)}
+.alerts{display:flex;flex-direction:column;gap:6px}
+.alert-row{display:flex;align-items:center;gap:10px;padding:7px 12px;border-radius:8px;font-size:13px}
+.a2{background:var(--yellow-bg);color:var(--yellow-text)}
+.a3{background:var(--orange-bg);color:var(--orange-text)}
+.a4{background:var(--red-bg);color:var(--red-text)}
+.adot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.adot2{background:var(--yellow)}.adot3{background:var(--orange)}.adot4{background:var(--red)}
+.alert-label{font-weight:600;min-width:36px}
+.alert-desc{flex:1}
+.alert-sev{font-size:11px;opacity:.75;margin-left:auto;text-align:right}
+.empty{font-size:13px;color:var(--muted);padding:4px 0}
+
+/* GLOSSARY PAGE */
+.search-wrap{position:relative;margin-bottom:1.25rem}
+.search-wrap input{width:100%;padding:10px 14px 10px 38px;border:1px solid var(--border);border-radius:var(--radius);font-size:14px;font-family:var(--font);background:var(--surface);outline:none}
+.search-wrap input:focus{border-color:#aaa}
+.search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:16px;pointer-events:none}
+.gloss-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1.25rem}
+.gtab{padding:5px 12px;border-radius:20px;border:1px solid var(--border);background:var(--surface);font-size:13px;cursor:pointer;color:var(--muted);font-family:var(--font)}
+.gtab.active,.gtab:hover{background:var(--red);color:#fff;border-color:var(--red)}
+.gloss-count{font-size:13px;color:var(--muted);margin-bottom:.75rem}
+.gloss-list{display:flex;flex-direction:column;gap:8px}
+.gloss-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;transition:border-color .15s}
+.gloss-item:hover{border-color:#ccc}
+.gloss-top{display:flex;align-items:flex-start;gap:10px;margin-bottom:6px}
+.gloss-organ-badge{padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;flex-shrink:0;margin-top:1px}
+.gloss-term{font-size:14px;font-weight:600;color:var(--text)}
+.gloss-cat{font-size:11px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px}
+.gloss-def{font-size:13px;color:#3a3a38;line-height:1.6}
+.gloss-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.gtag{padding:2px 8px;border-radius:4px;font-size:11px;background:#f0eeea;color:var(--muted)}
+.no-results{text-align:center;padding:2rem;color:var(--muted);font-size:14px}
+
+/* ABOUT PAGE */
+.about-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;margin-bottom:1rem}
+.about-card h3{font-size:15px;font-weight:600;margin-bottom:.6rem}
+.about-card p,.about-card li{font-size:14px;color:#3a3a38;line-height:1.7}
+.about-card ul{padding-left:1.25rem;margin-top:.4rem}
+.score-compare{width:100%;border-collapse:collapse;font-size:13px;margin-top:.75rem}
+.score-compare th{text-align:left;padding:7px 10px;border-bottom:2px solid var(--border);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+.score-compare td{padding:7px 10px;border-bottom:1px solid #f0eeea;vertical-align:top}
+.score-compare tr:last-child td{border-bottom:none}
+.ok{color:var(--green)}.no{color:var(--red)}.partial{color:var(--orange)}
+
+@media(max-width:600px){
+  .organs-grid{grid-template-columns:repeat(2,1fr)}
+  .nav-logo span{display:none}
+  .nav-tab{padding:.75rem .8rem;font-size:13px}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="#">
+    <div class="badge">P<br>R<br>É</div>
+    <span>Score PRÉCAUTION</span>
+  </a>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('score',this)">Score</button>
+    <button class="nav-tab" onclick="showPage('glossaire',this)">Glossaire</button>
+    <button class="nav-tab" onclick="showPage('apropos',this)">À propos</button>
+  </div>
+</nav>
+
+<!-- ═══════════════ SCORE PAGE ═══════════════ -->
+<div class="page active" id="page-score">
+  <div style="margin-bottom:1rem;margin-top:.5rem">
+    <div class="section-title">Coter chaque système de 0 à 4</div>
+  </div>
+  <div class="organs-grid" id="organs-grid"></div>
+  <div class="result-card">
+    <div class="result-top">
+      <h2>Résultat</h2>
+      <button class="btn-reset" onclick="resetAll()">↺ Réinitialiser</button>
+    </div>
+    <div class="score-row">
+      <div class="score-str" id="score-str">—</div>
+      <div class="triage-badge t-none" id="triage-badge">En attente</div>
+    </div>
+    <div class="alerts" id="alerts"></div>
+  </div>
+</div>
+
+<!-- ═══════════════ GLOSSAIRE PAGE ═══════════════ -->
+<div class="page" id="page-glossaire">
+  <div style="margin-top:.5rem;margin-bottom:1rem">
+    <div class="section-title">Glossaire clinique PRÉCAUTION</div>
+  </div>
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="gloss-search" placeholder="Rechercher un terme, organe, définition…" oninput="filterGloss()">
+  </div>
+  <div class="gloss-tabs" id="gloss-tabs"></div>
+  <div class="gloss-count" id="gloss-count"></div>
+  <div class="gloss-list" id="gloss-list"></div>
+</div>
+
+<!-- ═══════════════ À PROPOS PAGE ═══════════════ -->
+<div class="page" id="page-apropos">
+  <div style="margin-top:.5rem;margin-bottom:1rem">
+    <div class="section-title">Documentation</div>
+  </div>
+  <div class="about-card">
+    <h3>Qu'est-ce que le score PRÉCAUTION ?</h3>
+    <p>Le score PRÉCAUTION est un outil d'évaluation clinique rapide conçu pour le triage et l'identification des défaillances d'organes chez les patients pris en charge en médecine d'urgence, en médecine préhospitalière (SMUR) et en réanimation. Il repose sur l'évaluation de dix systèmes organiques cotés de 0 à 4 selon la gravité clinique observée.</p>
+  </div>
+  <div class="about-card">
+    <h3>Principe de cotation</h3>
+    <ul>
+      <li><strong>0</strong> — Pas d'atteinte détectée</li>
+      <li><strong>1</strong> — Anomalie mineure, surveillance standard</li>
+      <li><strong>2 🟡</strong> — Atteinte significative, surveillance renforcée</li>
+      <li><strong>3 🟠</strong> — Urgence grave, prise en charge rapide requise</li>
+      <li><strong>4 🔴</strong> — Défaillance vitale ou menace immédiate</li>
+    </ul>
+    <p style="margin-top:.75rem">Le score synthétique (ex. <strong>R3C3T3</strong>) n'affiche que les organes avec score ≥ 2. Le niveau de triage global correspond au score maximal observé.</p>
+  </div>
+  <div class="about-card">
+    <h3>Comparaison avec les scores existants</h3>
+    <table class="score-compare">
+      <tr><th>Critère</th><th>NEWS2</th><th>qSOFA</th><th>SOFA</th><th>PRÉCAUTION</th></tr>
+      <tr><td>Utilisable en préhospitalier</td><td class="partial">Partiel</td><td class="ok">✓</td><td class="no">✗</td><td class="ok">✓</td></tr>
+      <tr><td>Sans biologie</td><td class="partial">Partiel</td><td class="ok">✓</td><td class="no">✗</td><td class="ok">✓</td></tr>
+      <tr><td>Multiorgane</td><td class="no">✗</td><td class="no">✗</td><td class="ok">✓</td><td class="ok">✓</td></tr>
+      <tr><td>Psychiatrie / Obstétrique</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="ok">✓</td></tr>
+      <tr><td>Score transmissible oral</td><td class="no">✗</td><td class="partial">Partiel</td><td class="no">✗</td><td class="ok">✓</td></tr>
+      <tr><td>Validé prospectivement</td><td class="ok">✓</td><td class="ok">✓</td><td class="ok">✓</td><td class="no">En cours</td></tr>
+    </table>
+  </div>
+  <div class="about-card">
+    <h3>Contextes d'utilisation</h3>
+    <ul>
+      <li>Régulation médicale SAMU</li>
+      <li>Bilan flash SMUR (transmission à la régulation)</li>
+      <li>Triage aux urgences hospitalières</li>
+      <li>Unités de soins critiques / réanimation</li>
+      <li>Situation de catastrophe ou afflux massif de victimes (AMV)</li>
+    </ul>
+  </div>
+  <div class="about-card">
+    <h3>Limites et perspectives</h3>
+    <p>Le score PRÉCAUTION ne remplace pas le jugement clinique. Il doit être interprété dans le contexte global du patient. L'absence actuelle de validation prospective multicentrique constitue sa principale limite. Des études de reproductibilité et de capacité prédictive sont en cours.</p>
+  </div>
+</div>
+
+<script>
+const ORGANS = [
+  {key:'P', name:'Psychiatrie', desc:'Agitation, risque suicidaire, crise psychotique'},
+  {key:'R', name:'Respiratoire', desc:'Dyspnée, hypoxémie, détresse respiratoire'},
+  {key:'É', name:'Endocrinien', desc:'Troubles métaboliques sévères (DKA, hypoglycémie…)'},
+  {key:'C', name:'Cardiovasculaire', desc:'Choc, hypotension, tachycardie, arrêt cardiaque'},
+  {key:'A', name:'Abdominal', desc:'Abdomen aigu, péritonite, hémorragie digestive'},
+  {key:'U', name:'Uro-Néphro', desc:'Insuffisance rénale aiguë, obstruction, sepsis urinaire'},
+  {key:'T', name:'Traumatologie', desc:'Polytraumatisme, traumatisme grave isolé'},
+  {key:'I', name:'Infectiologie', desc:'Infection sévère, sepsis, choc septique'},
+  {key:'O', name:'Obstétrique', desc:'Complications de grossesse, hémorragie du post-partum'},
+  {key:'N', name:'Neurologie', desc:'Troubles de conscience, AVC, déficit neurologique'},
+];
+const SEV = ['','','Atteinte significative','Urgence grave','Défaillance vitale'];
+const scores = Object.fromEntries(ORGANS.map(o=>[o.key,0]));
+const organColors = {P:'#8B5CF6',R:'#2563EB',É:'#0891B2',C:'#E24B4A',A:'#D97706',U:'#0D9488',T:'#DC2626',I:'#7C3AED',O:'#DB2777',N:'#16A34A'};
+
+function buildScore(){
+  const grid = document.getElementById('organs-grid');
+  ORGANS.forEach(o=>{
+    const card = document.createElement('div');
+    card.className='organ-card';
+    card.innerHTML=`<div class="organ-header"><div class="organ-letter">${o.key}</div><div class="organ-name">${o.name}</div></div><div class="dots">${[0,1,2,3,4].map(v=>`<div class="dot" id="dot-${o.key}-${v}" onclick="setScore('${o.key}',${v})">${v}</div>`).join('')}</div>`;
+    grid.appendChild(card);
+  });
+  updateScore();
+}
+
+function setScore(key,val){scores[key]=val;updateScore();}
+
+function updateScore(){
+  ORGANS.forEach(o=>{
+    const v=scores[o.key];
+    [0,1,2,3,4].forEach(i=>{
+      const d=document.getElementById(`dot-${o.key}-${i}`);
+      d.className='dot'+(i===v?` sel-${i}`:'');
+    });
+  });
+  const active=ORGANS.filter(o=>scores[o.key]>=2).sort((a,b)=>scores[b.key]-scores[a.key]);
+  const str=active.map(o=>o.key+scores[o.key]).join('');
+  const max=Math.max(...Object.values(scores));
+  document.getElementById('score-str').textContent=str||'—';
+  const badge=document.getElementById('triage-badge');
+  if(max<=0){badge.textContent='En attente';badge.className='triage-badge t-none';}
+  else if(max===1){badge.textContent='● Vert — Stable';badge.className='triage-badge t-vert';}
+  else if(max===2){badge.textContent='● Jaune — Surveillance';badge.className='triage-badge t-jaune';}
+  else if(max===3){badge.textContent='● Orange — Urgence grave';badge.className='triage-badge t-orange';}
+  else{badge.textContent='● Rouge — Défaillance vitale';badge.className='triage-badge t-rouge';}
+  const al=document.getElementById('alerts');
+  if(!active.length){al.innerHTML='<div class="empty">Aucune atteinte ≥ 2 — cotez les organes ci-dessus.</div>';return;}
+  al.innerHTML=active.map(o=>{
+    const v=scores[o.key];
+    return`<div class="alert-row a${v}"><div class="adot adot${v}"></div><span class="alert-label">${o.key}${v}</span><span class="alert-desc">${o.name}</span><span class="alert-sev">${SEV[v]}</span></div>`;
+  }).join('');
+}
+
+function resetAll(){ORGANS.forEach(o=>scores[o.key]=0);updateScore();}
+
+// ─── GLOSSAIRE ───
+const GLOSSARY = [
+  // ── GÉNÉRAL / SCORE ──
+  {term:'Score PRÉCAUTION',organ:'Général',cat:'Score',def:'Outil de triage multiorgane à 10 systèmes (P-R-É-C-A-U-T-I-O-N), chaque système coté de 0 à 4. Seuls les scores ≥ 2 sont affichés dans le résultat. Le niveau de triage global = score maximal observé.',tags:['triage','score','bilan']},
+  {term:'Triage vert (0–1)',organ:'Général',cat:'Triage',def:'Patient stable. Pas de défaillance organique identifiée. Prise en charge standard.',tags:['triage','stable']},
+  {term:'Triage jaune (score 2)',organ:'Général',cat:'Triage',def:'Atteinte significative nécessitant une surveillance renforcée. Délai de prise en charge ≤ 30 min.',tags:['triage','alerte']},
+  {term:'Triage orange (score 3)',organ:'Général',cat:'Triage',def:'Urgence grave nécessitant une prise en charge rapide. Délai ≤ 10–15 min. Médecin requis en premier contact.',tags:['triage','urgence']},
+  {term:'Triage rouge (score 4)',organ:'Général',cat:'Triage',def:'Défaillance vitale ou menace immédiate. Prise en charge immédiate. Peut nécessiter réanimation active.',tags:['triage','vital','réanimation']},
+  {term:'Bilan flash SMUR',organ:'Général',cat:'Usage',def:'Transmission courte du bilan SMUR à la régulation médicale, incluant le score PRÉCAUTION (ex. R3C3 — Orange). Permet une anticipation de la destination et des ressources.',tags:['SMUR','régulation','transmission']},
+  {term:'NEWS2',organ:'Général',cat:'Score comparé',def:'National Early Warning Score 2. Score physiologique validé basé sur 7 paramètres (FC, FR, SpO₂, TA, température, état neurologique, O₂ supplémentaire). Utilisé surtout en intra-hospitalier.',tags:['score','comparaison']},
+  {term:'qSOFA',organ:'Général',cat:'Score comparé',def:'Quick Sequential Organ Failure Assessment. 3 critères : FR ≥ 22/min, altération de la conscience, PAS ≤ 100 mmHg. Score de dépistage rapide du sepsis.',tags:['sepsis','score']},
+  {term:'SOFA',organ:'Général',cat:'Score comparé',def:'Sequential Organ Failure Assessment. Évalue 6 organes avec paramètres biologiques. Nécessite biologie (créatinine, bilirubine, plaquettes). Score pronostique réanimatoire.',tags:['réanimation','score','biologie']},
+
+  // ── PSYCHIATRIE ──
+  {term:'Agitation psychomotrice',organ:'P',cat:'Sémiologie',def:'Activité motrice excessive, désorganisée, souvent associée à une tension intérieure. Urgence psychiatrique fréquente pouvant mettre en danger le patient ou l\'entourage.',tags:['agitation','psy']},
+  {term:'Risque suicidaire',organ:'P',cat:'Sémiologie',def:'Évaluation de l\'imminence et de la létalité d\'un passage à l\'acte suicidaire. Facteurs de risque : antécédents de TS, planification, accès aux moyens, isolement social.',tags:['suicide','urgence psy']},
+  {term:'Crise psychotique aiguë',organ:'P',cat:'Sémiologie',def:'Episode de rupture avec la réalité : hallucinations, délire aigu, désorganisation de la pensée. Nécessite évaluation rapide et sécurisation de l\'environnement.',tags:['psychose','délire']},
+  {term:'Bouffée délirante aiguë (BDA)',organ:'P',cat:'Diagnostic',def:'Episode délirant aigu, polymorphe, brutal. Peut survenir à tout âge. Pronostic souvent favorable avec traitement adapté.',tags:['délire','psychiatrie']},
+  {term:'État dissociatif',organ:'P',cat:'Sémiologie',def:'Perturbation des fonctions normalement intégrées (mémoire, identité, conscience, perception). Peut mimer une confusion neurologique.',tags:['dissociation','psy']},
+  {term:'Contention en urgence',organ:'P',cat:'Thérapeutique',def:'Mesure de derniers recours pour prévenir un risque immédiat. Doit être tracée, réévaluée régulièrement. Associée si besoin à une sédation médicamenteuse.',tags:['contention','urgence psy','sécurité']},
+
+  // ── RESPIRATOIRE ──
+  {term:'SpO₂',organ:'R',cat:'Paramètre',def:'Saturation pulsée en oxygène mesurée par oxymétrie de pouls. Normale ≥ 95%. Valeur < 92% indique hypoxémie significative nécessitant oxygénothérapie.',tags:['oxymétrie','hypoxémie']},
+  {term:'Détresse respiratoire aiguë (DRA)',organ:'R',cat:'Diagnostic',def:'Tableau clinique associant dyspnée intense, tirage, SpO₂ basse, cyanose. Nécessite oxygénothérapie urgente voire ventilation assistée.',tags:['dyspnée','urgence','ventilation']},
+  {term:'Syndrome de détresse respiratoire aiguë (SDRA)',organ:'R',cat:'Diagnostic',def:'Insuffisance respiratoire aiguë hypoxémique sévère (PaO₂/FiO₂ < 300) avec opacités bilatérales non cardiaques. Requiert souvent ventilation mécanique invasive.',tags:['SDRA','réanimation','ventilation']},
+  {term:'CPAP',organ:'R',cat:'Thérapeutique',def:'Continuous Positive Airway Pressure. Ventilation non invasive avec pression positive continue. Indiquée dans OAP cardiogénique, BPCO exacerbée, hypoxémie modérée.',tags:['ventilation','VNI','OAP']},
+  {term:'Intubation orotrachéale (IOT)',organ:'R',cat:'Thérapeutique',def:'Mise en place d\'un tube endotrachéal pour sécuriser les voies aériennes et assurer une ventilation mécanique. Indication : insuffisance respiratoire grave, coma (score de Glasgow ≤ 8).',tags:['intubation','ventilation','réanimation']},
+  {term:'Capnographie (EtCO₂)',organ:'R',cat:'Paramètre',def:'Mesure du CO₂ expiré. Confirme l\'intubation trachéale, reflète indirectement le débit cardiaque et la ventilation. Valeur normale : 35–45 mmHg.',tags:['capnographie','intubation','monitorage']},
+  {term:'OAP (Œdème aigu pulmonaire)',organ:'R',cat:'Diagnostic',def:'Accumulation de liquide dans les alvéoles pulmonaires secondaire à une défaillance cardiaque gauche ou lésionnelle. Tableau clinique : orthopnée, expectoration mousseuse, râles crépitants.',tags:['OAP','cardiologie','dyspnée']},
+  {term:'Embolie pulmonaire (EP)',organ:'R',cat:'Diagnostic',def:'Obstruction d\'une ou plusieurs artères pulmonaires par un thrombus. Score Wells et D-dimères pour stratification. TDM-AP de référence. Anticoagulation urgente.',tags:['embolie','thrombose','urgence']},
+
+  // ── ENDOCRINIEN ──
+  {term:'Acidocétose diabétique (DKA)',organ:'É',cat:'Diagnostic',def:'Complication métabolique aiguë du diabète : hyperglycémie > 2,5 g/L, corps cétoniques élevés, pH < 7,30. Traitement : insuline IV, remplissage, correction des électrolytes.',tags:['diabète','acidose','métabolisme']},
+  {term:'Coma hypoglycémique',organ:'É',cat:'Diagnostic',def:'Glycémie capillaire < 0,5 g/L avec troubles neurologiques. Traitement immédiat : G30% IV ou G10% SI voie non disponible. Glucagon SC/IM en alternative.',tags:['hypoglycémie','coma','urgence']},
+  {term:'Hyperglycémie hyperosmolaire',organ:'É',cat:'Diagnostic',def:'Glycémie > 6 g/L, osmolarité > 320 mOsmol/kg, déshydratation profonde, sans acidose ni cétose. Mortalité élevée chez le sujet âgé.',tags:['diabète','hyperosmolarité']},
+  {term:'Crise thyrotoxique',organ:'É',cat:'Diagnostic',def:'Décompensation aiguë d\'hyperthyroïdie : hyperthermie, tachycardie extrême, troubles neuropsychiatriques, défaillance multi-organe. Pronostic vital engagé.',tags:['thyroïde','urgence endocrine']},
+  {term:'Insuffisance surrénale aiguë',organ:'É',cat:'Diagnostic',def:'Défaillance de la sécrétion de cortisol. Se manifeste par hypotension, hypoglycémie, hyponatrémie, troubles digestifs. Traitement : hémisuccinate d\'hydrocortisone IV en urgence.',tags:['surrénale','cortisol','choc']},
+  {term:'Hyperkaliémie sévère',organ:'É',cat:'Diagnostic',def:'Kaliémie > 6 mmol/L. Risque majeur : troubles du rythme ventriculaire. ECG systématique. Traitement : gluconate de calcium IV, bicarbonate, kayexalate.',tags:['kaliémie','ECG','réanimation']},
+
+  // ── CARDIOVASCULAIRE ──
+  {term:'État de choc',organ:'C',cat:'Diagnostic',def:'Inadéquation entre apports et besoins tissulaires en oxygène. Signes : hypotension (PAS < 90 mmHg), marbrures, oligurie, confusion. Quatre types : cardiogénique, hypovolémique, distributif, obstructif.',tags:['choc','hémodynamique','urgence']},
+  {term:'Choc cardiogénique',organ:'C',cat:'Diagnostic',def:'Défaillance de la pompe cardiaque. Cause principale : IDM étendu. PAS < 90 mmHg persistante, signes de bas débit (extrémités froides, oligurie), OAP.',tags:['cardio','IDM','choc']},
+  {term:'Choc hypovolémique',organ:'C',cat:'Diagnostic',def:'Réduction du volume intravasculaire (hémorragie, déshydratation sévère). Classes I à IV selon la perte volémique estimée. Remplissage vasculaire et contrôle de l\'hémorragie.',tags:['hémorragie','choc','remplissage']},
+  {term:'Arrêt cardio-respiratoire (ACR)',organ:'C',cat:'Urgence',def:'Cessation de toute activité mécanique cardiaque efficace. Prise en charge : RCP immédiate (30 compressions/2 insufflations), défibrillation précoce si FV/TV, adrénaline IV toutes les 3–5 min.',tags:['ACR','RCP','réanimation']},
+  {term:'Syndrome coronarien aigu (SCA)',organ:'C',cat:'Diagnostic',def:'Spectre incluant angor instable, SCA sans sus-ST (NSTEMI) et infarctus avec sus-ST (STEMI). Troponine, ECG et transport urgent vers salle de cathétérisme.',tags:['IDM','coronaire','ECG','urgence']},
+  {term:'Tamponnade cardiaque',organ:'C',cat:'Diagnostic',def:'Compression cardiaque par épanchement péricardique sous pression. Triade de Beck : hypotension, turgescence jugulaire, bruits du cœur étouffés. Traitement : péricardocentèse en urgence.',tags:['péricarde','tamponnade','urgence']},
+  {term:'Tachycardie ventriculaire (TV)',organ:'C',cat:'Diagnostic',def:'Rythme ventriculaire rapide ≥ 120/min, QRS larges. TV tolérée : cardioversion électrique. TV mal tolérée ou FV : défibrillation immédiate.',tags:['rythmologie','défibrillation','urgence']},
+  {term:'PA (Pression artérielle)',organ:'C',cat:'Paramètre',def:'PAS normale 90–140 mmHg, PAD 60–90 mmHg. Hypotension : PAS < 90 ou chute > 40 mmHg. HTA sévère : PAS > 180 mmHg (risque AVC, dissection).',tags:['hémodynamique','monitorage']},
+
+  // ── ABDOMINAL ──
+  {term:'Abdomen aigu',organ:'A',cat:'Syndrome',def:'Ensemble de signes abdominaux évocateurs d\'une urgence chirurgicale : douleur intense, défense ou contracture, arrêt du transit. Cause principale : péritonite, occlusion, ischémie mésentérique.',tags:['chirurgie','douleur','urgence']},
+  {term:'Péritonite',organ:'A',cat:'Diagnostic',def:'Inflammation du péritoine, le plus souvent par perforation digestive (ulcère, appendicite, sigmoïde). Contracture abdominale. Traitement chirurgical en urgence + antibiotiques.',tags:['péritonite','chirurgie','infection']},
+  {term:'Occlusion intestinale',organ:'A',cat:'Diagnostic',def:'Arrêt du transit intestinal. Mécanique (bride, volvulus, hernie étranglée) ou fonctionnelle (iléus paralytique). Signes : vomissements, météorisme, arrêt des matières et gaz.',tags:['occlusion','transit','chirurgie']},
+  {term:'Hémorragie digestive haute',organ:'A',cat:'Diagnostic',def:'Saignement en amont de l\'angle de Treitz. Causes : ulcère gastroduodénal, varices œsophagiennes, Mallory-Weiss. Clinique : hématémèse, méléna. Hémostase endoscopique en urgence.',tags:['hémorragie','digestif','endoscopie']},
+  {term:'Hémorragie digestive basse',organ:'A',cat:'Diagnostic',def:'Saignement en aval de l\'angle de Treitz. Causes : diverticules, angiodysplasies, tumeurs colorectales. Clinique : rectorragie, hématochézie. Coloscopie après stabilisation.',tags:['hémorragie','colorectal','endoscopie']},
+  {term:'Pancréatite aiguë',organ:'A',cat:'Diagnostic',def:'Inflammation du pancréas. Causes : lithiase biliaire, alcool. Score de Ranson ou Balthazar pour évaluer la sévérité. Forme grave : nécrose, défaillances multi-organes.',tags:['pancréas','enzymes','réanimation']},
+  {term:'Ischémie mésentérique',organ:'A',cat:'Diagnostic',def:'Occlusion artérielle ou veineuse mésentérique. Douleur disproportionnée aux signes cliniques initiaux. Urgence chirurgicale. Mortalité élevée si retard diagnostique.',tags:['vasculaire','chirurgie','ischémie']},
+
+  // ── URO-NÉPHRO ──
+  {term:'Insuffisance rénale aiguë (IRA)',organ:'U',cat:'Diagnostic',def:'Réduction brutale du débit de filtration glomérulaire. Créatinine > 1,5× baseline ou oligurie < 0,5 mL/kg/h > 6h. Trois mécanismes : pré-rénale (hypovolémie), rénale intrinsèque, post-rénale (obstruction).',tags:['rein','oligurie','créatinine']},
+  {term:'Sepsis urinaire / Pyélonéphrite obstructive',organ:'U',cat:'Diagnostic',def:'Infection urinaire haute avec obstruction des voies excrétrices. Urgence urologique : drainage en urgence (sonde JJ ou néphrostomie) + antibiothérapie IV.',tags:['infection','obstruction','urologie']},
+  {term:'Rétention aiguë d\'urine (RAU)',organ:'U',cat:'Diagnostic',def:'Impossibilité de vider la vessie malgré une envie impérieuse. Cause principale chez l\'homme : HBP. Traitement : sondage vésical en urgence.',tags:['urologie','sondage','rétention']},
+  {term:'Colique néphrétique',organ:'U',cat:'Diagnostic',def:'Douleur lombaire aiguë irradiant vers les organes génitaux, liée à une obstruction urétérale (lithiase). Traitement : antalgiques IV (AINS, morphine), antispasmodiques.',tags:['lithiase','douleur','urologie']},
+  {term:'Hyperkaliémie (voir Endocrinien)',organ:'U',cat:'Complication',def:'Complication fréquente de l\'IRA. Risque d\'arythmie cardiaque majeure. ECG et traitement urgent si K⁺ > 6 mmol/L.',tags:['rein','kaliémie','ECG']},
+  {term:'Oligurie',organ:'U',cat:'Paramètre',def:'Diurèse < 400 mL/24h ou < 0,5 mL/kg/h. Signe précoce d\'insuffisance rénale aiguë ou de choc. Surveillance horaire de la diurèse par sonde urinaire en réanimation.',tags:['diurèse','monitorage','réanimation']},
+
+  // ── TRAUMATOLOGIE ──
+  {term:'Polytraumatisme',organ:'T',cat:'Diagnostic',def:'Traumatisme grave touchant au moins deux régions corporelles dont une au moins engage le pronostic vital. Prise en charge standardisée ATLS® / protocole choc hémorragique.',tags:['trauma','urgence','réanimation']},
+  {term:'Score de Glasgow (GCS)',organ:'T',cat:'Score',def:'Évaluation neurologique : ouverture des yeux (1–4), réponse verbale (1–5), réponse motrice (1–6). Total 3–15. GCS ≤ 8 : intubation recommandée. GCS 13–15 : TC léger.',tags:['neurologie','trauma','coma']},
+  {term:'Score ISS (Injury Severity Score)',organ:'T',cat:'Score',def:'Score anatomique de gravité du traumatisme. Somme des carrés des 3 régions les plus atteintes (AIS). ISS > 15 = traumatisme grave. ISS > 25 = pronostic vital souvent engagé.',tags:['trauma','gravité','pronostic']},
+  {term:'Choc hémorragique',organ:'T',cat:'Urgence',def:'Hypovolémie par perte sanguine aiguë. Classification en 4 grades selon la perte estimée. Protocole damage control resuscitation : transfusion massive (ratio GR/PFC 1:1), acide tranexamique précoce.',tags:['hémorragie','transfusion','choc']},
+  {term:'Pneumothorax sous tension',organ:'T',cat:'Urgence',def:'Accumulation d\'air sous pression dans la plèvre comprimant le médiastin. Trachée dévié, absence de murmure vésiculaire, détresse hémodynamique. Décompression en urgence (aiguille, puis drain).',tags:['trauma','plèvre','urgence']},
+  {term:'FAST échographie',organ:'T',cat:'Diagnostic',def:'Focused Assessment with Sonography in Trauma. Détecte épanchement péricardique, pleural ou péritonéal. Exécutable en moins de 2 minutes au chevet.',tags:['échographie','trauma','diagnostic rapide']},
+  {term:'Damage control',organ:'T',cat:'Stratégie',def:'Approche chirurgicale limitée à la maîtrise de l\'hémorragie et de la contamination, différant la chirurgie définitive à la stabilisation physiologique. Associé au damage control resuscitation.',tags:['chirurgie','trauma','réanimation']},
+
+  // ── INFECTIOLOGIE ──
+  {term:'Sepsis',organ:'I',cat:'Diagnostic',def:'Dysfonction organique potentiellement mortelle causée par une réponse de l\'hôte dérégulée à une infection (définition Sepsis-3). Sepsis = infection + défaillance d\'organe (SOFA ≥ 2).',tags:['infection','sepsis','défaillance']},
+  {term:'Choc septique',organ:'I',cat:'Diagnostic',def:'Sepsis avec persistance de l\'hypotension (PAS < 65 mmHg) malgré remplissage adéquat, nécessitant vasopresseurs, et lactatémie > 2 mmol/L. Mortalité > 40%.',tags:['sepsis','choc','réanimation']},
+  {term:'Antibiotiques en urgence',organ:'I',cat:'Thérapeutique',def:'Principe : "1h bundle sepsis" — hémocultures puis antibiothérapie IV large spectre dans l\'heure du diagnostic. Ceftriaxone, pipéracilline-tazobactam ou carbapénèmes selon foyer et terrain.',tags:['antibiotiques','sepsis','urgence']},
+  {term:'Lactates',organ:'I',cat:'Paramètre',def:'Marqueur de l\'hypoperfusion tissulaire. Lactates > 2 mmol/L : hypoperfusion. > 4 mmol/L : choc sévère. Objectif de normalisation en 6h (< 2 mmol/L) guidant la réanimation.',tags:['biologie','choc','perfusion']},
+  {term:'Méningite bactérienne',organ:'I',cat:'Diagnostic',def:'Infection des méninges. Triade : fièvre, céphalées, raideur de nuque. Purpura fulminans = urgence absolue. Antibiothérapie IV avant ponction lombaire si signes neurologiques.',tags:['méningite','neurologie','urgence']},
+  {term:'Hémocultures',organ:'I',cat:'Diagnostique',def:'Prélèvement de sang pour culture bactérienne. 2 à 3 sets à prélever avant antibiothérapie. Ne doit pas retarder l\'antibiothérapie en cas de choc septique.',tags:['microbiologie','sepsis','prélèvement']},
+
+  // ── OBSTÉTRIQUE ──
+  {term:'Hémorragie du post-partum (HPP)',organ:'O',cat:'Urgence',def:'Perte sanguine > 500 mL après accouchement voie basse ou > 1000 mL après césarienne. Cause principale : atonie utérine. Protocole : ocytocine, utérotoniques, sulprostone, voire embolisation artérielle.',tags:['obstétrique','hémorragie','accouchement']},
+  {term:'Prééclampsie sévère',organ:'O',cat:'Diagnostic',def:'HTA ≥ 160/110 mmHg après 20 SA + protéinurie ou atteinte organique. Complications : éclampsie, HELLP syndrome, hématome rétroplacentaire. Sulfate de magnésium IV pour prévenir les convulsions.',tags:['grossesse','HTA','prééclampsie']},
+  {term:'Éclampsie',organ:'O',cat:'Urgence',def:'Convulsions tonico-cloniques chez une femme enceinte ou en post-partum, souvent sur un contexte de prééclampsie. Urgence vitale : sulfate de magnésium IV, extraction fœtale rapide.',tags:['grossesse','convulsions','urgence']},
+  {term:'HELLP syndrome',organ:'O',cat:'Diagnostic',def:'Complication sévère de la prééclampsie : Hémolyse, Elevated Liver enzymes, Low Platelets. Douleur épigastrique, ictère, thrombopénie. Extraction fœtale urgente.',tags:['grossesse','foie','plaquettes']},
+  {term:'Grossesse extra-utérine (GEU)',organ:'O',cat:'Urgence',def:'Implantation de l\'œuf en dehors de la cavité utérine, le plus souvent tubaire. Risque de rupture et d\'hémorragie interne. β-hCG + échographie pelvienne. Traitement chirurgical ou médical (méthotrexate).',tags:['grossesse','hémorragie','chirurgie']},
+  {term:'Placenta praevia',organ:'O',cat:'Diagnostic',def:'Insertion basse du placenta recouvrant partiellement ou totalement le col utérin. Risque de saignement au 3ème trimestre. Contre-indication au toucher vaginal. Césarienne souvent indiquée.',tags:['grossesse','hémorragie','obstétrique']},
+
+  // ── NEUROLOGIE ──
+  {term:'AVC ischémique',organ:'N',cat:'Urgence',def:'Occlusion artérielle cérébrale. Bilan urgent : TDM sans injection, IRM DWI. Thrombolyse (altéplase IV) si < 4h30 et pas de contre-indication. Thrombectomie mécanique si occlusion proximale.',tags:['AVC','thrombolyse','urgence']},
+  {term:'Hémorragie intracrânienne',organ:'N',cat:'Urgence',def:'Saignement au sein du parenchyme cérébral. Causes : HTA, anticoagulants, malformations vasculaires. TDM sans injection en urgence. Contrôle tensionnel, arrêt anticoagulants, neurochirurgie selon localisation.',tags:['AVC','hémorragie','neurochirurgie']},
+  {term:'Coma',organ:'N',cat:'Diagnostic',def:'Absence d\'ouverture des yeux, de réponse verbale et de réponse motrice aux ordres. GCS ≤ 8. Bilan étiologique urgent : glycémie, TDM cérébral, ponction lombaire si méningite suspectée.',tags:['coma','neurologie','urgence']},
+  {term:'État de mal épileptique (EME)',organ:'N',cat:'Urgence',def:'Crise épileptique ≥ 5 min ou crises répétées sans reprise de conscience. Traitement par paliers : benzodiazépines (clonazépam IV), puis phénobarbital, puis anesthésie générale si réfractaire.',tags:['épilepsie','convulsions','urgence']},
+  {term:'Hypertension intracrânienne (HTIC)',organ:'N',cat:'Diagnostic',def:'Pression intracrânienne > 20 mmHg. Triade de Cushing : bradycardie, HTA, bradypnée. Traitement : tête à 30°, osmothérapie (mannitol), contrôle de la PaCO₂, neurochirurgie si nécessaire.',tags:['HTIC','neurologie','réanimation']},
+  {term:'Syndrome méningé',organ:'N',cat:'Sémiologie',def:'Céphalées, photophobie, phonophobie, raideur de nuque, signe de Kernig et Brudzinski. Étiologies : méningite, hémorragie méningée, migraine. Ponction lombaire après TDM si neurologie focale.',tags:['méningite','céphalée','neurologie']},
+];
+
+const ORGAN_NAMES = {P:'Psychiatrie',R:'Respiratoire','É':'Endocrinien',C:'Cardiovasculaire',A:'Abdominal',U:'Uro-Néphro',T:'Traumatologie',I:'Infectiologie',O:'Obstétrique',N:'Neurologie','Général':'Général'};
+let activeGlossOrgan = 'Tous';
+
+function buildGloss(){
+  const tabsEl = document.getElementById('gloss-tabs');
+  const organs = ['Tous','Général','P','R','É','C','A','U','T','I','O','N'];
+  tabsEl.innerHTML = organs.map(o=>`<button class="gtab${o==='Tous'?' active':''}" onclick="setGlossOrgan('${o}',this)">${o==='Tous'?'Tous':o==='Général'?'Général':o+' – '+ORGAN_NAMES[o]}</button>`).join('');
+  renderGloss();
+}
+
+function setGlossOrgan(key, btn){
+  activeGlossOrgan=key;
+  document.querySelectorAll('.gtab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderGloss();
+}
+
+function filterGloss(){renderGloss();}
+
+function renderGloss(){
+  const q=(document.getElementById('gloss-search').value||'').toLowerCase();
+  let items=GLOSSARY;
+  if(activeGlossOrgan!=='Tous') items=items.filter(i=>i.organ===activeGlossOrgan);
+  if(q) items=items.filter(i=>i.term.toLowerCase().includes(q)||i.def.toLowerCase().includes(q)||(i.tags||[]).some(t=>t.includes(q))||i.cat.toLowerCase().includes(q));
+  document.getElementById('gloss-count').textContent=`${items.length} terme${items.length>1?'s':''}`;
+  if(!items.length){document.getElementById('gloss-list').innerHTML='<div class="no-results">Aucun résultat pour cette recherche.</div>';return;}
+  document.getElementById('gloss-list').innerHTML=items.map(i=>{
+    const c=organColors[i.organ]||'#888';
+    const light=i.organ==='Général'?'#f0eeea':c+'22';
+    const dark=i.organ==='Général'?'#555':c;
+    return`<div class="gloss-item">
+      <div class="gloss-top">
+        <span class="gloss-organ-badge" style="background:${light};color:${dark}">${i.organ}</span>
+        <div>
+          <div class="gloss-term">${i.term}</div>
+          <div class="gloss-cat">${i.cat}</div>
+        </div>
+      </div>
+      <div class="gloss-def">${i.def}</div>
+      ${i.tags?`<div class="gloss-tags">${i.tags.map(t=>`<span class="gtag">${t}</span>`).join('')}</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+// ─── NAV ───
+function showPage(id, btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+buildScore();
+buildGloss();
+</script>
+</body>
+</html>
